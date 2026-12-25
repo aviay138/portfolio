@@ -91,8 +91,11 @@ gate(){const g=G(),arch=(w,h,c=0)=>{const s=c?new T.Path():new T.Shape(),r=w/2;s
  const pl=new T.PointLight('#fff1b8',3,5);pl.position.set(0,-.5,-1.2);g.add(pl);g.position.set(0,.16,-.1);g.scale.setScalar(.93);const w=G();w.add(g);w.userData={yaw:-.42,pitch:.06};return w},
 
 all(){const g=G(),f=[];const put=(n,x,y,z,s,ry,rx=.1)=>{const o=make[n]();o.traverse(q=>{if(q.isPointLight)q.visible=false});const w=G();w.add(o);w.position.set(x,y,z);w.scale.setScalar(s);w.rotation.set(rx,ry,0);g.add(w);f.push(w)};
- put('desk',0,-.62,.35,.62,-.4,.2);put('bandana',-1.02,.92,-.2,.5,.35,0);put('gate',1.12,.78,-.35,.5,-.5,.05);put('bowl',-1.3,-.95,.75,.33,.2,.3);put('oud',.12,1.02,-.7,.6,-.35,0);f[4].rotation.z=-.5;
- g.userData={floaters:f,yaw:0,pitch:.04};return g},
+ put('desk',0,-.78,.62,.66,-.18,.2);put('bandana',-1.22,1.12,-.55,.46,.3,0);put('gate',1.32,.72,-.7,.5,-.42,.05);put('oud',-1.36,-.16,-.2,.6,.5,0);f[3].rotation.z=.32;put('bowl',1.42,-.98,.6,.34,-.2,.3);
+ /* Avihay himself, standing behind the desk and always facing the visitor */
+ const t=new T.TextureLoader().load(new URL('../img/avihay-cut.webp',import.meta.url).href);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
+ const me=new T.Mesh(new T.PlaneGeometry(1.62*578/788*1.38,1.62*1.38),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));me.position.set(0,.29,.08);g.add(me);
+ g.userData={floaters:f,yaw:0,pitch:.04,me};return g},
 
 oud(){const g=G(),A=[[0,-1.02],[.3,-1],[.55,-.88],[.68,-.62],[.7,-.36],[.62,-.02],[.45,.32],[.27,.62],[.13,.86],[.1,.98]],cv=new T.SplineCurve(A.map(q=>new T.Vector2(...q))).getPoints(60);
  const st=tex(512,8,(c,w,h)=>{for(let i=0;i<16;i++){c.fillStyle=i%2?'#7a3d1d':'#d9a25d';c.fillRect(i*w/16,0,w/16+1,h)}});
@@ -173,6 +176,7 @@ function frame(dt){time+=dt;const u=active.userData;
  if(!drag){yaw+=vy;vy*=Math.pow(.04,dt)}
  inn=Math.min(1,inn+dt*1.25);const e=ease(inn),bob=still?0:Math.sin(time*1.4)*.05;
  active.rotation.set((u.pitch||0)+pitch,(u.yaw||0)+yaw+(still?0:Math.sin(time*.6)*.3)+(1-e)*-3.2*dirn,0);
+ if(u.me)u.me.rotation.set(-active.rotation.x,-active.rotation.y,0);
  active.position.set((1-e)*-3.4*dirn,bob,0);active.scale.setScalar(.35+.65*e);
  if(out){const k=Math.min(1,inn*2);out.position.x=k*k*4.4*dirn;out.rotation.y+=dt*5*dirn;out.scale.setScalar(1-.6*k);if(k>=1){out.visible=false;out=null}}
  if(!still){(u.floaters||[]).forEach((f,i)=>f.position.y=f.userData.y+Math.sin(time*1.7+i*1.9)*.045);if(u.spin)u.spin.rotation.set(time*.25,time*.4,0)}
@@ -183,7 +187,7 @@ function still_(n,px){for(const k in made)made[k].visible=false;blob.visible=fal
 
 /* draw only while the stage is on screen */
 let last=performance.now(),seen=true;
-const loop=n=>{const dt=Math.min(.05,(n-last)/1000);last=n;frame(dt)};
+const loop=n=>{const dt=Math.max(0,Math.min(.05,(n-last)/1000));last=n;frame(dt)};
 const run=()=>{last=performance.now();R.setAnimationLoop(seen&&!document.hidden?loop:null)};
 new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;run()}).observe(cv);
 document.addEventListener('visibilitychange',run);run();
