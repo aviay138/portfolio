@@ -91,7 +91,7 @@ gate(){const g=G(),arch=(w,h,c=0)=>{const s=c?new T.Path():new T.Shape(),r=w/2;s
  const pl=new T.PointLight('#fff1b8',3,5);pl.position.set(0,-.5,-1.2);g.add(pl);g.position.set(0,.16,-.1);g.scale.setScalar(.93);const w=G();w.add(g);w.userData={yaw:-.42,pitch:.06};return w},
 
 all(){const g=G(),f=[];const put=(n,x,y,z,s,ry,rx=.1)=>{const o=make[n]();o.traverse(q=>{if(q.isPointLight)q.visible=false});const w=G();w.add(o);w.position.set(x,y,z);w.scale.setScalar(s);w.rotation.set(rx,ry,0);g.add(w);f.push(w)};
- put('desk',0,-.78,.62,.66,-.18,.2);put('bandana',-1.22,1.12,-.55,.46,.3,0);put('gate',1.32,.72,-.7,.5,-.42,.05);put('oud',-1.36,-.16,-.2,.6,.5,0);f[3].rotation.z=.32;put('bowl',1.42,-.98,.6,.34,-.2,.3);
+ put('desk',0,-.78,.62,.66,-.18,.2);put('bandana',-1.22,1.12,-.55,.46,.3,0);put('gate',1.32,.72,-.7,.5,-.42,.05);put('oud',-1.24,-.2,-.2,.56,.5,0);f[3].rotation.z=.16;put('bowl',1.42,-.98,.6,.34,-.2,.3);
  /* Avihay himself, standing behind the desk and always facing the visitor */
  const t=new T.TextureLoader().load(new URL('../img/avihay-cut.webp',import.meta.url).href);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
  const me=new T.Mesh(new T.PlaneGeometry(1.62*578/788*1.38,1.62*1.38),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));me.position.set(0,.29,.08);g.add(me);
