@@ -5,14 +5,20 @@ const toast=t=>{const e=$('.toast');e.textContent=t;e.classList.add('on');clearT
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('ההעתקה נחסמה. אפשר לסמן ולהעתיק ידנית')}};
 
 // תפריט ומצב לילה
-const nav=$('.nav'),menu=$('.menu');
-const setMenu=o=>{nav.classList.toggle('open',o);menu.setAttribute('aria-expanded',o)};
-menu.onclick=()=>setMenu(!nav.classList.contains('open'));
-addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){setMenu(false);menu.focus()}});
-document.addEventListener('click',e=>{if(!e.target.closest('.top'))setMenu(false)});
 const theme=$('.theme'),root=document.documentElement;
-const paint=()=>{const d=root.dataset.theme==='dark';theme.setAttribute('aria-label',d?'מעבר למצב יום':'מעבר למצב לילה');$('meta[name=theme-color]').content=d?'#121c16':'#eff3ee'};
-theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';keep.set('theme',root.dataset.theme);paint()};paint();
+const paint=()=>{const d=root.dataset.theme==='dark';$('.theme2').textContent=d?'מצב יום':'מצב לילה';theme.setAttribute('aria-label',d?'מעבר למצב יום':'מעבר למצב לילה');$('meta[name=theme-color]').content=d?'#0e1411':'#f7f8f6'};
+const flip=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';keep.set('theme',root.dataset.theme);paint()};theme.onclick=flip;$('.theme2').onclick=flip;paint();
+
+// גיליון "עוד"
+const sheet=$('.sheet');
+$('[data-more]').onclick=()=>sheet.showModal();$('[data-close]').onclick=()=>sheet.close();
+sheet.onclick=e=>{if(e.target===sheet)sheet.close()};
+
+// השער: הסרגל העליון מתמלא אחרי הכרזה
+const cover=$('.cover');
+if(cover){
+  new IntersectionObserver(([e])=>$('.top').classList.toggle('solid',!e.isIntersecting),{rootMargin:'-70px 0px 0px'}).observe(cover);
+}
 
 // שביל העקבות: מתקדם יחד עם הקריאה
 const trail=$('.trail');
@@ -25,7 +31,7 @@ if(trail){
 }
 
 // גודל טקסט ושיתוף
-let size=+(keep.get('size')||1.2);const fit=()=>root.style.setProperty('--read',size+'rem');fit();
+let size=+(keep.get('size')||1.19);const fit=()=>root.style.setProperty('--read',size+'rem');fit();
 $$('[data-size]').forEach(b=>b.onclick=()=>{size=Math.min(1.7,Math.max(1.05,+(size+ +b.dataset.size).toFixed(2)));fit();keep.set('size',size)});
 const url=location.origin+location.pathname;
 $$('[data-wa]').forEach(a=>a.href='https://wa.me/?text='+encodeURIComponent(document.title+'\n'+url));
@@ -63,8 +69,8 @@ const q=$('.quiet');
 if(q){
   let raf,lock,ac,end;const LEN=300000;
   const ding=()=>{[0,.9,1.8].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=528;g.gain.setValueAtTime(0,ac.currentTime+t);g.gain.linearRampToValueAtTime(.22,ac.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t+2.4);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+2.5)})};
-  const tick=()=>{const left=end-Date.now();$('.go',q).style.strokeDashoffset=100*(1-Math.max(0,left)/LEN);if(left<=0){$('p',q).textContent='עברו חמש דקות. מה שמעתם?';$('.btn',q).textContent='חזרה לכתבה';ding();return}raf=setTimeout(tick,500)};
-  $('[data-sit]').onclick=async()=>{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();$('p',q).textContent='אפשר להניח את הטלפון. צליל יגיד מתי נגמר.';$('.btn',q).textContent='לעצור';end=Date.now()+LEN;q.showModal();tick();try{lock=await navigator.wakeLock.request('screen')}catch{}};
-  $('.btn',q).onclick=()=>q.close();
+  const tick=()=>{const left=end-Date.now();$('.go',q).style.strokeDashoffset=100*(1-Math.max(0,left)/LEN);if(left<=0){$('p',q).textContent='עברו חמש דקות. מה שמעתם?';$('.stop',q).textContent='סיום';$('.after',q).hidden=false;ding();return}raf=setTimeout(tick,500)};
+  $('[data-sit]').onclick=async()=>{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();$('p',q).textContent='אפשר להניח את הטלפון. צליל יגיד מתי נגמר.';$('.stop',q).textContent='לעצור';$('.after',q).hidden=true;end=Date.now()+LEN;q.showModal();tick();try{lock=await navigator.wakeLock.request('screen')}catch{}};
+  $('.stop',q).onclick=()=>q.close();
   q.addEventListener('close',()=>{clearTimeout(raf);lock?.release?.();lock=null;ac?.close()});
 }
