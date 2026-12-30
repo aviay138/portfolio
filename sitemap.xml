@@ -1,6 +1,10 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://avihaydigital.com/</loc>
-  </url>
-<url><loc>https://avihaydigital.com/ikvot/</loc></url><url><loc>https://avihaydigital.com/ikvot/news/</loc></url><url><loc>https://avihaydigital.com/ikvot/magazine/</loc></url><url><loc>https://avihaydigital.com/ikvot/people/</loc></url><url><loc>https://avihaydigital.com/ikvot/post/</loc></url><url><loc>https://avihaydigital.com/ikvot/about/</loc></url></urlset>
+<url><loc>https://avihaydigital.com/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://avihaydigital.com/ikvot/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://avihaydigital.com/ikvot/news/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://avihaydigital.com/ikvot/magazine/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://avihaydigital.com/ikvot/people/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://avihaydigital.com/ikvot/about/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://avihaydigital.com/ikvot/post/</loc><lastmod>2026-12-30</lastmod></url>
+</urlset>
