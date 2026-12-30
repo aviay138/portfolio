@@ -30,3 +30,10 @@ if(sl){
   sl.onkeydown=e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(at+1)}if(e.key==='ArrowRight'){e.preventDefault();go(at-1)}};
   sl.addEventListener('scroll',mark,{passive:true});mark();
 }
+
+// הפתיחה: נגיעה, גלילה או מקש מדלגים עליה
+if(root.classList.contains('opening')){
+  const end=()=>root.classList.remove('opening');
+  ['pointerdown','wheel','keydown','touchmove'].forEach(t=>addEventListener(t,end,{once:true,passive:true}));
+  setTimeout(end,3800);
+}
