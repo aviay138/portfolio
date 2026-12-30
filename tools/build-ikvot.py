@@ -20,18 +20,40 @@ def ic(n,c=''): return f'<svg class="{c}" viewBox="0 0 24 24" aria-hidden="true"
 def tabs(B,slug):
     return '<nav class="tabs" aria-label="ניווט">'+''.join(f'<a href="{B+(u+"/" if u else "") or "./"}"'+(' aria-current="page"' if u==slug else '')+f'>{ic(i)}<span>{t}</span></a>' for u,i,t in [('','home','שער'),('people','people','טור אישי'),('news','news','ידיעה'),('magazine','magazine','מגזינית'),('about','about','על העיתון'),('post','post','פוסט')])+'</nav>'
 # הפתיחה מופיעה פעם אחת בכל ביקור, ולא למי שביקש פחות תנועה
+DESC={'':'עקבות, העיתון הדיגיטלי של אביחי אהרוני: ידיעות, כתבות וסיפורים אישיים על ילדים, זמן מסך, חינוך בטבע וגששות. להורים, למחנכים ולמדריכים.',
+'news':'סקר Common Sense Media: בני נוער בארה״ב מבלים כשמונה שעות ביום מול מסכים, ורק 47% נהנים מאוד מהרשתות החברתיות. ומה קורה בישראל, באוסטרליה ובניו יורק.',
+'magazine':'איך מתנתקים מהמסך ומתחברים לטבע, גם בלי יער: מה לומדים ילדים בבית ספר יער בחוות פרלסטון, מה אומר המחקר ומה אפשר לנסות בפארק השכונתי.',
+'people':'אביחי אהרוני, שליח הסוכנות היהודית בחוות פרלסטון במרילנד, כותב על השביעי באוקטובר מרחוק, על הבקתה ביער ועל הטבע שהמשיך לצמוח.',
+'about':'עקבות הוא עיתון דיגיטלי על חינוך בטבע, גששות ויציאה מהמסכים, מאת אביחי אהרוני. מאיפה השם, למי העיתון מיועד ומה תמצאו בו.',
+'post':'לצאת מהמסך, גם בלי יער: שש שקופיות להורים, למחנכים ולמדריכים, עם שלושה צעדים פשוטים שאפשר לנסות השבוע.'}
+ME_LD={'@type':'Person','@id':'https://avihaydigital.com/#avihay','name':'אביחי אהרוני','alternateName':'Avihay Aharony','url':'https://avihaydigital.com/'}
+SITE_LD={'@type':'WebSite','@id':URL+'#site','name':'עקבות','alternateName':['עיתון עקבות','עקבות, עיתון דיגיטלי'],'url':URL,'inLanguage':'he','author':ME_LD}
+KIND={'news':('NewsArticle','teens','2026-10-30'),'magazine':('Article','forest','2026-12-14'),'people':('Article','flour',None),'post':('Article','sunset',None)}
+def ld(slug,title,desc):
+    u=URL+(slug+'/' if slug else '')
+    if not slug: g=[SITE_LD]
+    else:
+        g=[{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'עקבות','item':URL},{'@type':'ListItem','position':2,'name':html.unescape(title),'item':u}]}]
+        if slug in KIND:
+            k,i,d=KIND[slug];a={'@type':k,'headline':html.unescape(title),'description':desc,'image':[f'{URL}img/{i}.webp'],'author':ME_LD,'publisher':ME_LD,'mainEntityOfPage':u,'inLanguage':'he','isPartOf':SITE_LD}
+            if d:a['datePublished']=d
+            g.append(a)
+        else: g.append({'@type':'AboutPage','name':'על העיתון עקבות','description':desc,'url':u,'isPartOf':SITE_LD})
+    return '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':g},ensure_ascii=False).replace('</','<\\/')+'</script>'
 OPEN="<script>try{if(!sessionStorage.getItem('ikvot-open')&&!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.classList.add('opening');sessionStorage.setItem('ikvot-open','1')}}catch(e){}</script>"
 STEPS=[(800,840),(700,730),(650,850),(545,640),(500,755),(390,545),(345,660),(235,455),(190,570),(85,365)]
 CURTAIN='<div class="curtain" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">'+''.join(f'<use href="#paw" width="92" height="92" transform="translate({x} {y-90}) rotate(-52 46 46)" style="animation-delay:{.15+i*.12:.2f}s"/>' for i,(x,y) in enumerate(STEPS))+'</svg></div>'
 def page(slug,title,desc,main,trail=False):
     B='../' if slug else ''
     nav=''.join(f'<a href="{B}{s}/"'+(' aria-current="page"' if s==slug else '')+f'>{t}</a>' for s,t in NAV)
-    full='עקבות, עיתון דיגיטלי על ילדים, מסכים וטבע' if not slug else f'{title} | עקבות'
+    full='עקבות | עיתון דיגיטלי על ילדים, מסכים וטבע | אביחי אהרוני' if not slug else 'על העיתון עקבות | אביחי אהרוני' if slug=='about' else f'{title} | עקבות'
+    desc=DESC.get(slug,desc)
     h=f'''<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{full}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#f7f8f6">
 <link rel="canonical" href="{URL}{slug+'/' if slug else ''}"><link rel="icon" href="{B}icon.svg" type="image/svg+xml">
-<meta property="og:type" content="{'article' if trail else 'website'}"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="עקבות"><meta property="og:title" content="{title or 'עקבות'}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{URL}{slug+'/' if slug else ''}"><meta property="og:image" content="{URL}og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="{'article' if trail else 'website'}"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="עקבות"><meta property="og:title" content="{title or 'עקבות'}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{URL}{slug+'/' if slug else ''}"><meta property="og:image" content="{URL}og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="author" content="אביחי אהרוני"><meta name="robots" content="max-image-preview:large">
+{ld(slug,title,desc)}
 <script>try{{var t=localStorage.getItem('ikvot-theme')}}catch(e){{}}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')</script>
 {OPEN if not slug else ''}<link rel="preload" href="{B}fonts/heebo-he.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{B}style.css?v={V}"></head>
 <body class="{'home' if not slug else 'in'}">{CURTAIN if not slug else ''}<a class="skip" href="#main">דילוג לתוכן</a>{PAW}
