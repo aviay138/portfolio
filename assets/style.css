@@ -124,3 +124,4 @@ footer .ml{display:block;width:fit-content;margin-top:20px;padding:8px 0;font-si
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 @media(min-width:901px){.more .card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 14px)}}
+.lg{margin-top:28px;font-size:16px}.lg a{color:inherit;text-underline-offset:.2em}
